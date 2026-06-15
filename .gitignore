@@ -1,0 +1,15 @@
+# OS / editor cruft
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Eval run artifacts (record locally; don't commit scratch dossiers / logs)
+eval/runs/*.md
+!eval/runs/.gitkeep
+
+# Never commit a real dossier or secrets into this repo
+GRADUATION-AUDIT.md
+.env
+.env.*
+!.env.example
