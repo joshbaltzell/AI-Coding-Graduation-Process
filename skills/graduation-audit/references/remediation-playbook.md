@@ -335,7 +335,7 @@ gcloud run services update SERVICE_NAME \
 
 Access control options:
 
-*For internal tools (your organization's staff only):*
+*For internal tools (your staff only):*
 - Console → Security → Identity-Aware Proxy → enable IAP on the Cloud Run service.
 - IAP → [service] → Add members → add the team's Google Workspace group with role
   "IAP-secured Web App User" (not Owner or Editor).
@@ -481,10 +481,10 @@ environment variables, or remote state.
 |---|---|---|
 | prod-vs-sandbox-creds | `grep -iE '(DATABASE_URL\|_HOST\|_ENV\|SUPABASE_URL\|OPENAI_BASE_URL)' .env 2>/dev/null \| head -20` | URL contains "prod", "production", a real domain (→ prod), or "localhost", "sandbox", "staging", "test", "127.0.0.1" (→ sandbox). If `.env` is not committed (expected), check `.env.example` for placeholders and ask the builder to confirm. |
 | hosting-platform | `ls vercel.json fly.toml firebase.json app.yaml netlify.toml heroku.yml Procfile Dockerfile docker-compose.yml 2>/dev/null` | First file match reveals the platform (see detection-patterns.md § Phase 0 for the signal→platform mapping). No match → "appears to run locally only — see Source: laptop-only". |
-| repo-visibility | `git remote get-url origin 2>/dev/null` | Shows the remote host and path. Your organization's approved Git host = company VCS (private org). A personal account on github.com / gitlab.com = personal/public SaaS — cannot confirm public vs. private from the URL alone; falls back to `[needs human]` if ambiguous (human checks repo settings). |
+| repo-visibility | `git remote get-url origin 2>/dev/null` | Shows the remote host and path. Report whether it looks like an organization-owned VCS host vs a personal account — confirm company source control if it looks personal. Cannot confirm public vs. private from the URL alone; falls back to `[needs human]` if ambiguous (human checks repo settings). |
 | real-vs-dummy-data | `git ls-files \| grep -iE '\.(json\|csv\|sql\|tsv\|ndjson)$' \| head -10` | Lists committed data files. Follow up with a count of lines and a grep for email/phone patterns (`grep -lnE '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}' <files>`) to assess whether matches suggest real data. No hits → likely dummy (confirm with human). File count + PII-pattern hits together suggest real data. |
 | has-git-remote | `git remote -v 2>/dev/null` | Empty output → laptop-only (bus-factor flag: source is on one machine). URL present → remote host and type readable. |
-| client-delivered | `grep -rniE '(client\|customer\|acme\|account[_-]?name)' README.md .env.example 2>/dev/null \| head -10` | Named client in README or env variable names suggests client-delivered. No match → likely internal (confirm with human). Pattern is illustrative — adapt the named-client search term to any known client names in scope. |
+| client-delivered | `grep -rniE '(client\|customer\|bridgestone\|account[_-]?name)' README.md .env.example 2>/dev/null \| head -10` | Named client in README or env variable names suggests client-delivered. No match → likely internal (confirm with human). Pattern is illustrative — adapt the named-client search term to any known client names in scope. |
 
 > **All commands in this table are read-only.** They use only `grep`, `cat`, `git`,
 > and `ls`. None of them write to files, modify environment variables, contact the

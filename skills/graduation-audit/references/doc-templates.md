@@ -39,7 +39,7 @@ Name the realistic harm: data exposure, compliance breach, client trust, account
 
 - **Data involved:** <data categories from the dossier — e.g., "customer email addresses
   and contact details" — never real data values>
-- **Who is affected:** <e.g., "all users of the tool", "Acme Corp client records",
+- **Who is affected:** <e.g., "all users of the tool", "Bridgestone client records",
   "internal staff contact info">
 - **Scope:** <e.g., "all records in the database", "any user with the API link">
 

@@ -31,7 +31,7 @@ When a builder-facing sentence needs one of these technical terms, use the plain
 <!-- GRADUATION-AUDIT-TEMPLATE: v1.4 -->
 <!-- GRADUATION-AUDIT-SHA: <git rev-parse --short HEAD> -->
 <!-- GRADUATION-AUDIT-SUMMARY: verdict=<READY|READY-WITH-EXCEPTIONS|NOT-READY|MUST-SEE-DEV> confidence=<HIGH|MODERATE|LOW> critical=<N> high=<N> medium=<N> low=<N> required-bar=<tier> routing=<Mandatory|Sample-candidate|No-review-needed> date=<YYYY-MM-DD> -->
-**Sensitivity:** <Internal — your organization's staff only | Client-Confidential — [client name] relationship only | Public — no restrictions>
+**Sensitivity:** <Internal — [your org] staff only | Client-Confidential — [client name] relationship only | Public — no restrictions>
 
 ## Summary card
 
@@ -44,6 +44,8 @@ When a builder-facing sentence needs one of these technical terms, use the plain
 | <N> | <N> | <N> | <N> |
 
 *At-a-glance header — sourced from Phase 5 output. The 🔴 Critical cell is the headline to watch across re-runs — graduation requires it at 0. `[conditional: Critical-if-X]` findings are tallied in the severity cell matching their **conditional severity** (i.e., a `[conditional: Critical-if-X]` finding is counted in 🔴 Critical, not in a lower cell) and are annotated with "(conditional)" so the reader knows the condition may not yet be verified. **For Verdict and AI-Ops Review Signal purposes, a `[conditional: Critical-if-X]` finding counts as an unresolved Critical until its settling check runs** — settle the condition or the verdict stays NOT READY (and the Review Signal's "unresolved Critical" criterion fires). This does not contradict the empirical gate: the gate governs what may be stamped `[verified]`/Critical; an unsettled conditional is treated conservatively at its conditional severity until the settling command promotes or kills it. (Coverage cell: tally ✅/⚠️/❌/N/A rows from the `## Coverage` table below + Phase 2.5 status.) The `<!-- GRADUATION-AUDIT-SUMMARY` comment line in the dossier header carries the same counts — both are derived from the same Phase 5 tally and emitted together. SUMMARY-comment values are the kebab-case machine tokens shown in the comment line, NOT the body vocabulary — map `NOT READY`→`NOT-READY`, `MUST SEE A DEVELOPER`→`MUST-SEE-DEV`, `Sample candidate`→`Sample-candidate`, `No review needed this cycle`→`No-review-needed`; never write spaces inside a value (the line is space-delimited key=value).*
+
+*The console reuses this BLUF text verbatim as the console card's BOTTOM LINE (see SKILL.md Phase 5 — the console reads this blockquote and copies it; do not invent separate console wording).*
 
 > **The bottom line:** <verdict in plain words — e.g. "A developer needs to look at this before you share it further.">
 > **Open issues:** <N> most serious — fix before sharing further (🔴 Critical), <N> are serious (🟠 High), <N> are worth fixing (🟡 Medium).
@@ -100,7 +102,7 @@ This is your to-do list, grouped by **fix-lane** (who does the work). Within eac
 - The **GA-NNN** is the finding's stable ID, in parentheses at the end, so the builder can find the full detail below.
 
 🟢 **Fix in code** (open a Claude Code session) — N findings
-- 🟠 High — A real API key for the app's search provider is saved in your code history (GA-013)
+- 🟠 High — A real API key for your app's search provider is saved in your code history (GA-013)
 *(or: ✅ none)*
 
 To clear the 🟢 code-lane findings, open a fresh Claude Code session and paste this **Stage-B kickoff prompt** wholesale:
@@ -188,7 +190,7 @@ Each finding carries:
   | Anything touching prod data/infra/secrets/IAM | human-attestation |
 
 For every **High+** finding add two lines the reader can act on:
-- **Reach:** the **source → sink chain** (entry point → code path → dangerous sink) — so reachability is *shown*, not asserted. E.g. `unauthenticated POST /api/export → exportHandler → db.query(all rows) → res.send`. If you can't trace a chain to a reachable sink, the finding isn't Critical — say so.
+- **Reach:** the **source → sink chain** (entry point → code path → dangerous sink) — so reachability is *shown*, not asserted. E.g. `unauthenticated POST /api/export → exportHandler() → db.query(all rows) → res.send`. If you can't trace a chain to a reachable sink, the finding isn't Critical — say so.
 - **Verify:** the one command/test that settles it (a `curl`, a SQL probe, a scanner run). For a conditional finding this is the check that promotes or kills the severity.
 
 Tag line format: `GA-NNN · [evidence-status] · <fix-lane> · verify: re-run | runtime-probe | human-attestation`
@@ -228,20 +230,20 @@ Put design-decisions-not-defects under Medium tagged **[confirm intent]**.
 > Reach: <source → … → sink> · Verify: `<command>` · Fix: <one line>.
 > **GA-001 · [verified by runtime test] · 🛑 needs-dev · verify: runtime-probe**
 ### 🟠 High
-**A real API key for the app's search provider is saved in your code history**
+**A real API key for your app's search provider is saved in your code history**
 
 **In plain words:** **Confirmed.** A secret password (a search-provider API key) was saved in your code history. It was removed from the live code, but anyone who can read the history can use it.
 
 **What to do (🔧 you can do this yourself — no developer needed):**
-1. Open your search provider's admin console and revoke/rotate the API token for the production org.
-2. Confirm the new value is in your secret manager (`search-api-token`).
+1. Open the search provider's admin console and revoke/rotate the API key for your account.
+2. Confirm the new value is in your secret manager (`search-api-key`).
 3. Record the rotation in the Attestation ledger — that is what closes this finding. See `references/remediation-playbook.md` → `leaked-secret-rotation`.
 
 **This is closed when:** You record the rotation in the Attestation ledger. A code re-run alone cannot confirm a real-world key rotation.
 
 > **Technical detail — for the AI remediator and developer reviewer**
-> `const SEARCH_API_TOKEN = 'xx…336f'` at `src/search/search.service.ts:7`, committed in `a1b2c3d`. Removed from the working tree in `e4f5a6b`; current code reads `process.env.SEARCH_API_TOKEN` → secret manager `secretKeyRef→search-api-token`. A security scanner (gitleaks) confirmed the value in full history this run. The `xx`-prefixed GUID matches the provider's real API-key format; used as `Authorization: Bearer ${SEARCH_API_TOKEN}` against `api.searchprovider.example` org `prod-9f2pptvx`. Not a placeholder. Skeptic capped at High (third-party search credential, not direct DB access).
-> Reach: read access to `jdoe/catalog-portal` → `git show a1b2c3d:src/search/search.service.ts` → Bearer token → the search provider's production org (if never rotated). · Verify: the provider's admin console — check token validity; rotate. · Fix: rotate at the provider, confirm the fresh value in your secret manager `search-api-token`, record in the Attestation ledger. Historical exposure is permanent; rotation makes it worthless.
+> `const SEARCH_API_KEY = 'xx…336f'` at `src/services/search.service.ts:7`, committed in `89ef22e6`. Removed from the working tree in `71ceb2e`; current code reads `process.env.SEARCH_API_KEY` → secret manager `secretKeyRef→search-api-key`. A security scanner (gitleaks) confirmed the value in full history this run. The `xx`-prefixed GUID matches the provider's real API-key format; used as `Authorization: Bearer ${SEARCH_API_KEY}` against the search provider's production API. Not a placeholder. Skeptic capped at High (third-party search credential, not direct DB access).
+> Reach: read access to `your-org/your-app` → `git show 89ef22e6:src/services/search.service.ts` → Bearer token → search provider's production account (if never rotated). · Verify: search provider's admin console — check key validity; rotate. · Fix: rotate at the provider, confirm the fresh value in your secret manager `search-api-key`, record in the Attestation ledger. Historical exposure is permanent; rotation makes it worthless.
 > **GA-013 · [verified in code] (secret confirmed in history by gitleaks) · 🔧 ops-action · verify: human-attestation**
 ### 🟡 Medium   *(includes [confirm intent] design questions)*
 ### 🔵 Low / informational   *(hardening, or patterns you traced and found defended)*
@@ -261,14 +263,14 @@ Put design-decisions-not-defects under Medium tagged **[confirm intent]**.
 - Dead-code markers: <N TODO/FIXME/HACK — or "not significant">
 
 **Top maintainability hotspots** *(up to 5 — omit section if no signals)*:
-1. `path/file.ts` — <reason, e.g. "482 lines, 3 lint errors, CC 18 in processData">
+1. `path/file.ts` — <reason, e.g. "482 lines, 3 lint errors, CC 18 in processData()">
 2. …
 
 **Reproducibility:** <lockfile committed: yes/no> · <Dockerfile/documented build: yes/no> *(See Phase 2 item #8 for security implications.)*
 
 **Notable observations:** <1–3 sentences on the most actionable quality signals, or "no significant quality signals detected.">
 
-**Exception flag** *(only if applicable)*: "Code complexity prevents confident static [auth / data-flow] tracing in [module] — developer review required (too complex to assure cheaply)."
+**Exception flag** *(only if applicable)*: "Code complexity prevents confident static [auth / data-flow] tracing in [module] — developer review required per the dev playbook (too complex to assure cheaply)."
 
 ---
 > **Note for builders:** Quality observations above are informational. Use them to guide cleanup work — they are not graduation blockers on their own. If a developer review is required (see flag above), bring them this dossier rather than asking them to read the raw codebase.
@@ -320,7 +322,7 @@ The few unverified facts that several grades depend on. For each: name it, the f
 
 ### Source
 **Remote:** <git remote URL or "no remote — laptop-only">
-**Type:** <personal SaaS git (a personal account on github.com/gitlab.com) | company VCS (your organization's approved Git host) | unknown>
+**Type:** <personal-looking account on <host> | organization/group on <host> | unknown>
 **Visibility:** <public | private | unknown>
 **Bus-factor flag:** <YES — laptop only / YES — personal git only / NO>
 **Source-visibility disclosure risk:** <If source visibility is public: "⚠️ This dossier will be committed to a publicly-visible repository. The dossier itself is a disclosure risk — it maps your security findings and data handling. Recommended course: (a) make the repository private before committing the dossier, OR (b) add `GRADUATION-AUDIT.md` to `.gitignore` (trade-off: re-run persistence is lost; document this decision here). Privacy constraint: this dossier describes data categories only — it must never include real PII samples regardless of source visibility.">
@@ -365,7 +367,7 @@ Autonomy tier: <A0 / A1 / A2 / A3> (evidence: <e.g., sends email, runs unattende
 
 ### Agency / client
 **Delivery type:** <Internal | Client-delivered>
-**Client:** <specific client name, e.g. "Acme Corp" — or "N/A" if internal>
+**Client:** <specific client name, e.g. "Bridgestone" — or "N/A" if internal>
 **Vertical:** <e.g., automotive, pharma, financial services — or "N/A">
 **Handling note:** <If client-delivered: "This dossier names [client]. Treat it at [client's data tier] sensitivity. Do not share more widely than the [client] relationship allows." Else: omit.>
 
@@ -374,10 +376,11 @@ Autonomy tier: <A0 / A1 / A2 / A3> (evidence: <e.g., sends email, runs unattende
 
 **Control status:** [Allowed / Controlled / Restricted / Prohibited] — *per the proposed matrix* (recommendation; not a ratified ruling)
 **Basis:** Data tier [X] × Autonomy tier [A0–A3] → cell lookup in `references/governance-matrix.md`
+**Peer framework level:** [L1 / L2 / L3 / L4] (maps to your organization's responsible-AI activity classification)
 **Implication:** [one line: e.g., "Requires use-case registration and periodic human oversight audit" for Controlled; "Requires executive approval and sandboxed deployment with I/O logging" for Restricted]
-**Path out:** [for Restricted: obtain executive approval and configure sandboxed deployment with I/O logging — then re-run; for Prohibited: redesign to reduce data tier or autonomy tier to exit the Prohibited cell, then seek governance review; for Allowed/Controlled: no path-out required]
+**Path out:** [for Restricted: obtain executive approval and configure sandboxed deployment with I/O logging — then re-run; for Prohibited: redesign to reduce data tier or autonomy tier to exit the Prohibited cell, then seek Governance Committee review; for Allowed/Controlled: no path-out required]
 
-> This is a **recommendation** based on the example governance matrix. Final control-status decisions rest with your organization's governance owner. See `references/governance-matrix.md` for the full matrix and control definitions.
+> This is a **recommendation** based on the proposed governance matrix. Final control-status decisions rest with the Governance Committee. See `references/governance-matrix.md` for the full matrix, control definitions, and peer-framework mapping.
 
 ## Context (builder's answers)
 <!-- GSD-ANSWERS-BLOCK — do not remove this line; re-runs read from here -->
@@ -417,6 +420,20 @@ Autonomy tier: <A0 / A1 / A2 / A3> (evidence: <e.g., sends email, runs unattende
 Status key: ✅ ran = tool executed, results captured · ⚠️ degraded = absent/error, fallback ran · ❌ didn't-run = absent, no fallback available · **N/A = not applicable** (e.g., Container/IaC scan when no Dockerfile/IaC exists) — does NOT count against confidence
 For ⚠️ or ❌ rows: see install one-liners and tier-routing in the degraded-tool note emitted during Phase 1.
 
+## License / OSS Compliance Context
+*Facts and proposals for the legal / account team. Not security findings — never graded 🔴/🟠. Routed to legal/account review, not to the developer for remediation.*
+
+**Presence gate:** This section is populated only when SCA ran (lockfile present). If SCA was skipped, write "N/A — SCA not run; license check skipped" and stop.
+
+| Category | Detected | Severity cap | For review by |
+|---|---|---|---|
+| Copyleft (GPL/AGPL) contamination | <list packages or "none detected"> | 🟡 [conditional] | Legal / account |
+| Missing LICENSE file (client-delivered) | <present / absent / N/A — not client-delivered> | 🟡 [conditional] | Legal / account |
+| Attribution-obligation packages (MIT/Apache/BSD) | <list or "none requiring attribution"> | 🔵 informational | Legal / account |
+| Heavy license scan recommended | <yes (client-delivered Red-tier) — run: `license-checker --summary` / `pip-licenses` — route to 🛑 needs-dev | no> | Developer / AI Ops |
+
+> **Note for builders:** License and IP findings are not graduation blockers on their own — they require legal or account team input to determine whether they apply to your specific client relationship and contract. Bring this table to your AI Ops reviewer with the dossier.
+
 ## Couldn't check (degraded)
 See the Coverage table above for structured gate-level tracking. Use this section for anything Coverage can't express in table form (e.g., areas not accessible, manual checks not attempted).
 
@@ -451,7 +468,7 @@ What you could detect about run-the-thing safety, and what a human must confirm.
 - runtime-probe findings: `[resolved — verified by runtime probe <date>: <what passed, e.g. 'BOLA A/B probe now returns 403 for cross-tenant id'>] <one-line description>`
 - human-attestation findings: `[resolved — attested <date> by <who>: <what the human did, e.g. 'rotated OPENAI_API_KEY; historical git exposure remains permanent'>] <one-line description>`
 A bare `[resolved]` tag is not acceptable.
-**Hard rule: a re-run can never supply a runtime-probe or human-attestation note.** Only a passing Phase 2.5 probe result closes a runtime-probe finding; only a human ledger entry closes a human-attestation finding. If none yet: "None resolved yet.">
+**D-9.5 hard rule: a re-run can never supply a runtime-probe or human-attestation note.** Only a passing Phase 2.5 probe result closes a runtime-probe finding; only a human ledger entry closes a human-attestation finding. If none yet: "None resolved yet.">
 
 ### Accepted / transferred risk
 <Findings the builder and/or manager have reviewed and consciously accepted as a risk — not overlooked, but documented. Each entry must name who accepted it and why. If none: "None accepted.">

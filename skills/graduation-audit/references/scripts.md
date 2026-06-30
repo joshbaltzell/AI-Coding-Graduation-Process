@@ -90,3 +90,9 @@ Always invoke as `bash scripts/<name>.sh` (not `./scripts/<name>.sh`) to avoid e
 **Never-do:** The script never flips `[resolved]` → `[open]`. Evidence-based re-opening is LLM analysis work, not mechanical bookkeeping.
 
 ---
+
+## Adding or updating a script
+
+- Any new script must follow the bash style from `scripts/pre-deploy-lint.sh`: `#!/usr/bin/env bash`, `set -euo pipefail`, `SCRIPT_DIR` idiom, FAIL flag pattern, no brew/sudo/node/python dependencies.
+- The pre-deploy lint (`scripts/pre-deploy-lint.sh`) must be updated to scan the new script for leaked tokens — add it to the `FILES=` array.
+- If the new script embeds canonical markers, add it to the `MARKER_FILES=` array in the lint so byte-equivalence is enforced on every deploy.
