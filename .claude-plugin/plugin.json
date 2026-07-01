@@ -1,0 +1,16 @@
+{
+  "name": "graduation-audit",
+  "description": "Pre-review security & readiness audit for AI-built / vibe-coded apps — detects unenforced auth, leaked secrets, open datastores, and prompt-injection blast radius, then produces a triaged, plain-language dossier and a dangerous-paths map.",
+  "version": "1.6.0",
+  "author": {
+    "name": "Josh Baltzell",
+    "url": "https://github.com/joshbaltzell"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/joshbaltzell/AI-Coding-Graduation-Process",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joshbaltzell/AI-Coding-Graduation-Process.git"
+  },
+  "keywords": ["security", "audit", "graduation", "ai", "vibe-code", "claude-code", "skill"]
+}

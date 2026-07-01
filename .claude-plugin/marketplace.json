@@ -1,0 +1,10 @@
+{
+  "name": "Josh Baltzell's Skills",
+  "owner": "joshbaltzell",
+  "plugins": [
+    {
+      "name": "graduation-audit",
+      "source": "./"
+    }
+  ]
+}

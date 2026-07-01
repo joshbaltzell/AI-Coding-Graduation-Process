@@ -15,13 +15,20 @@ It's built for the reality of AI-assisted development: a non-developer builds so
 
 ## Install
 
-Copy the skill into your Claude Code skills directory:
+**As a plugin (recommended)** — in Claude Code:
+
+```
+/plugin marketplace add joshbaltzell/AI-Coding-Graduation-Process
+/plugin install graduation-audit@joshbaltzell/AI-Coding-Graduation-Process
+```
+
+**Or copy it in manually:**
 
 ```bash
 rsync -a skills/graduation-audit/ ~/.claude/skills/graduation-audit/
 ```
 
-(Or symlink it, or install it via your team's plugin/marketplace mechanism.)
+(Or symlink it, or install it via your team's own plugin/marketplace mechanism.)
 
 ## Use
 
