@@ -1,10 +1,21 @@
 {
-  "name": "Josh Baltzell's Skills",
-  "owner": "joshbaltzell",
+  "name": "ai-coding-graduation-process",
+  "owner": {
+    "name": "Josh Baltzell",
+    "url": "https://github.com/joshbaltzell"
+  },
+  "metadata": {
+    "description": "Marketplace for the AI Coding Graduation Process — a pre-review security & readiness audit skill for AI-built / vibe-coded apps.",
+    "version": "1.6.0"
+  },
   "plugins": [
     {
       "name": "graduation-audit",
-      "source": "./"
+      "source": "./",
+      "description": "Pre-review security & readiness audit for AI-built / vibe-coded apps — detects unenforced auth, leaked secrets, open datastores, and prompt-injection blast radius, then produces a triaged, plain-language dossier and a dangerous-paths map.",
+      "version": "1.6.0",
+      "category": "security",
+      "keywords": ["security", "audit", "graduation", "ai", "vibe-code", "claude-code", "skill"]
     }
   ]
 }

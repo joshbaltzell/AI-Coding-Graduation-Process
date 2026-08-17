@@ -19,7 +19,7 @@ It's built for the reality of AI-assisted development: a non-developer builds so
 
 ```
 /plugin marketplace add joshbaltzell/AI-Coding-Graduation-Process
-/plugin install graduation-audit@joshbaltzell/AI-Coding-Graduation-Process
+/plugin install graduation-audit@ai-coding-graduation-process
 ```
 
 **Or copy it in manually:**

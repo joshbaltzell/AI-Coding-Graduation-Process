@@ -8,9 +8,6 @@
   },
   "license": "MIT",
   "homepage": "https://github.com/joshbaltzell/AI-Coding-Graduation-Process",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/joshbaltzell/AI-Coding-Graduation-Process.git"
-  },
+  "repository": "https://github.com/joshbaltzell/AI-Coding-Graduation-Process",
   "keywords": ["security", "audit", "graduation", "ai", "vibe-code", "claude-code", "skill"]
 }
